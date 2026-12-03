@@ -10,7 +10,7 @@
 |---|---|
 | Question | How long does a row-count + fare-total aggregate take on the same 72 trips read from `trips.csv` and from Bronze Delta **version 0**? |
 | Input | `data/masar-small-v1/trips.csv` (72 rows) vs Delta version 0 of the Lab 01 Bronze trips table (72 rows). Not the 144-row table after replay. |
-| Environment | Google Colab CPU runtime, local Spark (`local[2]`). Exact versions are recorded from the run below. |
+| Environment | Google Colab CPU (runtime 2026.07), Python 3.12.13, OpenJDK 17.0.19, PySpark 3.5.8, delta-spark 3.3.3, Spark local mode. Run on 2026-12-03, workspace `day01_bronze_t822q39h`. |
 | Warm-up | One unmeasured run per variant. |
 | Repeats | Four measured runs per variant, alternating CSV-first and Delta-first. |
 | Caching | No explicit DataFrame cache. OS, JVM and metadata caches are not controlled, so this is a warm repeated read, not a cold-cache test. |
@@ -19,9 +19,23 @@
 
 ### Observed values
 
-_Pending my Colab run: median, minimum and maximum per variant, taken from `reports/benchmark.json`._
+From [`benchmark.json`](results/day01/day01_bronze_t822q39h/reports/benchmark.json). Equal-result check passed: both returned 72 rows and SAR 1,794.60.
 
-Cost model: the results are in hypothetical teaching units, kept apart from the timings above. _Pending my Colab run: always-on and scheduled totals, plus the break-even and counterexample cases, taken from `reports/cost_model_result.json`._
+| Variant | Median (s) | Min (s) | Max (s) | Samples (s) |
+|---|---:|---:|---:|---|
+| CSV | 0.220 | 0.174 | 0.280 | 0.280, 0.174, 0.232, 0.208 |
+| Delta v0 | 1.522 | 1.405 | 1.564 | 1.548, 1.497, 1.564, 1.405 |
+
+Round order: CSV→Delta, Delta→CSV, CSV→Delta, Delta→CSV. Delta was slower in every round, so the order did not explain the gap.
+
+Cost model: the results are in hypothetical teaching units, kept apart from the timings above. From [`cost_model_result.json`](results/day01/day01_bronze_t822q39h/reports/cost_model_result.json) (TU = hypothetical teaching units, not currency):
+
+| Work hours/day | Always-on (TU) | Scheduled (TU) | Difference |
+|---:|---:|---:|---:|
+| 2 (base) | 1,460 | 185 | 1,275 |
+| 8 | 1,460 | 545 | 915 |
+| 23.25 (break-even) | 1,460 | 1,460 | 0 |
+| 23.75 (counterexample) | 1,460 | 1,490 | −30 |
 
 ### Limits
 
