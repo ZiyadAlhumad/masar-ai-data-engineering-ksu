@@ -43,3 +43,18 @@ Cost model: the results are in hypothetical teaching units, kept apart from the 
 - A faster or slower result here says nothing about cloud cost or production speed, and it does not promise a speed-up for Delta.
 - Colab hardware and neighbouring load vary between sessions, so timings from different runs are not directly comparable.
 - The cost model is arithmetic on stated assumptions, not a bill or a provider comparison.
+
+## Day 3 · OPTIMIZE on a compaction copy (Lab 04b)
+
+### Measurement contract
+
+`OPTIMIZE` runs on a separate copy of Silver, not the continuing table. The lab records `numFiles` and `sizeInBytes` before and after, and checks that the business values are unchanged.
+
+### Observed values
+
+_Pending my Colab run: file count and size before and after, from `reports/day03_maintenance_latest.json`._
+
+### Limits
+
+A file count is not a speed measurement. With a few small files, compaction may change little, and no query timing is taken here, so this shows what OPTIMIZE did to the files, not that it made anything faster.
+

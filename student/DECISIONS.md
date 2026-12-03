@@ -55,3 +55,24 @@ Silver keeps **one row per `trip_id`**, and new deliveries are applied with a ke
 - The merge depends on `trip_id` being unambiguous. Conflicting values for the same trip at the same source revision must stop the run instead of being merged silently.
 - dbt uses a three-day ingestion lookback. Data that arrives later than that needs the full-history reprocessing switch.
 - Corrections that change an existing trip are not handled by this Day 2 rule; that is Day 3.
+
+## Day 3 · Applying corrections
+
+### Decision
+
+A fare correction is applied as a **newer source revision** of the same trip: the merge replaces a Silver row only when the incoming `source_revision` is higher. A repeat or older revision changes nothing, and a conflicting value at the same revision is rejected.
+
+**Alternative considered.** Add the fare difference (+SAR 5.00) as an adjustment, or overwrite the row with whatever arrived last.
+
+### Reason and evidence
+
+- Adding differences is not idempotent: a repeated delivery would add SAR 5.00 again.
+- "Last arrival wins" lets a late, older file undo an approved correction.
+- Delta keeps the previous version, so the pre-correction value is still readable with `versionAsOf` for audit. My measured results are in [`day03/LAB04_NOTES.md`](day03/LAB04_NOTES.md).
+
+### Consequences
+
+- The pipeline depends on the source sending a trustworthy revision number. A missing or reused revision has to be treated as an error.
+- Schema changes are allowed per write (`mergeSchema=true`), never for the whole session, so an unexpected column still fails by default.
+- Delta history is only as long as retention allows. VACUUM with a short retention would remove the files needed for time travel and RESTORE.
+
