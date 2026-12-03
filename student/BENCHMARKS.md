@@ -52,7 +52,14 @@ Cost model: the results are in hypothetical teaching units, kept apart from the 
 
 ### Observed values
 
-_Pending my Colab run: file count and size before and after, from `reports/day03_maintenance_latest.json`._
+From [`day03_maintenance_latest.json`](results/day03/day01_bronze_t822q39h/reports/day03_maintenance_latest.json), run on 2026-12-03:
+
+| | Files | Size (bytes) |
+|---|---:|---:|
+| Before OPTIMIZE | 4 | 28,486 |
+| After OPTIMIZE | 1 | 12,739 |
+
+The check `compaction_preserves_values` passed, and the report records `speedup_claimed: false`. The size dropped by more than half, probably because four small files each repeat Parquet footer and column metadata that one file stores only once.
 
 ### Limits
 
