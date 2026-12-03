@@ -14,4 +14,4 @@ Lab 01 Bronze ingestion: the trips table shows 144 receipt rows, split by _batch
 
 ## What I corrected after discussion
 
-[Add a correction if needed, keeping your first answer.]
+No correction needed: the values from my run matched my first answer.

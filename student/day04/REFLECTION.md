@@ -14,4 +14,4 @@ Lab 06 quality cell, reports/day04_quality_latest.json: the trusted candidate (7
 
 ## What I corrected after discussion
 
-[Add a correction if needed, keeping your first answer.]
+No correction needed: the values from my run matched my first answer.

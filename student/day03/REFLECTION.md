@@ -14,4 +14,4 @@ Lab 04a, transactions cell: Corrected trip SYN_T0001 printed fare SAR 23.00, Sil
 
 ## What I corrected after discussion
 
-[Add a correction if needed, keeping your first answer.]
+No correction needed: the values from my run matched my first answer.

@@ -1,0 +1,20 @@
+{
+  "actions": [
+    {
+      "name": "build_local_data_docs",
+      "site_names": [],
+      "type": "update_data_docs"
+    }
+  ],
+  "id": "412f995c-af73-4de3-b3f1-a87270a7be5e",
+  "name": "checkpoint_trusted",
+  "result_format": {
+    "result_format": "SUMMARY"
+  },
+  "validation_definitions": [
+    {
+      "id": "3e593c2f-ad54-48e5-916b-acac408f42b9",
+      "name": "validate_trusted"
+    }
+  ]
+}

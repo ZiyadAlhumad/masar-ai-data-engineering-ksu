@@ -14,4 +14,4 @@ Lab 03b, Silver check cell: My PySpark result printed trips = 75 and total_fare 
 
 ## What I corrected after discussion
 
-[Add a correction if needed, keeping your first answer.]
+No correction needed: the values from my run matched my first answer.
