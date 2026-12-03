@@ -11,11 +11,13 @@
 | Notebook | [`day04/STUDENT.ipynb`](../../day04/STUDENT.ipynb) |
 | Dataset | `data/masar-small-v1`, manifest SHA-256 `20a7e45bed2980b9394c10e8532da3b9f40f614366bb2df26a88610253e768e3` |
 | Inputs | `gps.ndjson` (216), `gps_replay.ndjson` (2 repeated events), `gps_late.ndjson` (1 new event); my Day 3 workspace restored from `day03_handoff.zip` |
-| Run date, environment, topic / run ID | _Pending my Colab run._ |
+| Run date | 2026-12-03 |
+| Environment | Google Colab CPU, Python 3.12.13, OpenJDK 17.0.19, Spark 3.5.8, Delta Lake 3.3.3, local Kafka broker inside Colab (`STARTED_HEALTHY_LOCAL_BROKER`) |
+| Topic / run ID | `masar-day04-fa2df88221c84d3ca4ac148b4b8f0ae2` / `fa2df88221c84d3ca4ac148b4b8f0ae2` |
 
 ## What ran
 
-Plan for the run: setup and Day 3 restore, the local Kafka broker, then the **05** cell (`run_stream_lab`): base ingestion, clean restart from the same checkpoint, deliberate replay and late arrival, followed by my distinct `event_id` check. Any failed or skipped cell will be listed here.
+I ran [`day04/STUDENT.ipynb`](../../day04/STUDENT.ipynb) top to bottom in Colab: all 7 code cells executed with no errors. That covered setup and the Day 3 restore (`RESTORED_IN_SEPARATE_WORKSPACE`), starting the local broker, the **05** cell (`run_stream_lab`: base, restart, replay, late) with my `event_id` check, Lab 06, and stopping the broker (`STOP_REQUESTED`) before the save step. Nothing was skipped.
 
 ## Evidence and interpretation
 
@@ -23,12 +25,14 @@ Plan for the run: setup and Day 3 restore, the local Kafka broker, then the **05
 
 | Phase | Expected transport rows / distinct events | My observed value |
 |---|---|---|
-| Base | 216 / 216 | _pending_ |
-| Restart from checkpoint | 216 / 216 | _pending_ |
-| Replay of 2 events | 218 / 216 | _pending_ |
-| Late event | 219 / 217 | _pending_ |
-| My `event_id` distinct check | 217 | _pending_ |
-| Stream checks passed | 13 of 13 | _pending_ |
+| Base | 216 / 216 | **216 / 216** |
+| Restart from checkpoint | 216 / 216 | **216 / 216** |
+| Replay of 2 events | 218 / 216 | **218 / 216** |
+| Late event | 219 / 217 | **219 / 217** |
+| My `event_id` distinct check | 217 | **217** (`Distinct business-event keys: 217`) |
+| Stream checks passed | 13 of 13 | **13 of 13** |
+
+Source: [`day04_stream_latest.json`](../results/day04/day01_bronze_t822q39h/reports/day04_stream_latest.json) and the producer/consumer receipts in [`reports/day04/fa2df88221c84d3ca4ac148b4b8f0ae2/`](../results/day04/day01_bronze_t822q39h/reports/day04/fa2df88221c84d3ca4ac148b4b8f0ae2/). The broker acknowledged 216 + 2 + 1 messages (the late event landed at partition 0, offset 110), and `producer_consumer_offsets_reconcile` passed. All four phases used the same checkpoint (`checkpoints/day04/gps_fa2df88221c84d3ca4ac148b4b8f0ae2`); the restart kept the same query identity with a new execution ID and read nothing new. Every event links to a trusted trip, and the replayed messages carried events that were already stored, so the distinct-event count stayed at 216 until the late event arrived.
 
 **What this proves:** restarting from the checkpoint does not re-read messages already processed, replays are visible as extra deliveries but do not create new events, and a late event is added when it arrives.
 
@@ -36,7 +40,7 @@ Plan for the run: setup and Day 3 restore, the local Kafka broker, then the **05
 
 ## Rerun and recovery
 
-The four phases share one topic and checkpoint. Running the whole cell again creates a fresh topic and checkpoint, so it is a new experiment, not a second restart. The checkpoint is part of the handoff archive; the broker's data volume is not. _Pending: anything I observe on rerun._
+The four phases share one topic and checkpoint. Running the whole cell again creates a fresh topic and checkpoint, so it is a new experiment, not a second restart. The checkpoint is part of the handoff archive; the broker's data volume is not. I ran the streaming cell once, so all four phases belong to one experiment. The raw table is `mini_lakehouse/bronze/gps_stream/fa2df88221c84d3ca4ac148b4b8f0ae2` and the distinct-event table is `mini_lakehouse/silver/gps_events_day04/fa2df88221c84d3ca4ac148b4b8f0ae2`; both are in `day04_handoff.zip` on my Drive.
 
 ## Decision and next step
 

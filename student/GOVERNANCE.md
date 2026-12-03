@@ -21,9 +21,9 @@ In a real team, a change to a quality rule would be reviewed by the data steward
 
 ## Lineage and access
 
-**Events:** `gps*.ndjson` files (with SHA-256) → Kafka producer acknowledgments → topic, partition and offset → raw Delta event table with checkpoint → distinct-event snapshot. _Pending my run: topic, event table path and run ID from `reports/day04_stream_latest.json`._
+**Events:** `gps*.ndjson` files (with SHA-256) → Kafka producer acknowledgments → topic, partition and offset → raw Delta event table with checkpoint → distinct-event snapshot. In my run: topic `masar-day04-fa2df88221c84d3ca4ac148b4b8f0ae2`, raw table `mini_lakehouse/bronze/gps_stream/fa2df88221c84d3ca4ac148b4b8f0ae2`, distinct events in `mini_lakehouse/silver/gps_events_day04/fa2df88221c84d3ca4ac148b4b8f0ae2` (217 events from 219 messages). Evidence: [`day04_stream_latest.json`](results/day04/day01_bronze_t822q39h/reports/day04_stream_latest.json).
 
-**Trips:** Bronze (Day 1) → Silver merged on `trip_id` (Day 2) → corrected Silver, revision 2 (Day 3) → isolated quality candidates → quarantine, or a separately revalidated snapshot → Day 5 input. _Pending my run: quality run ID and approved snapshot path from `reports/day04_quality_latest.json`._
+**Trips:** Bronze (Day 1) → Silver merged on `trip_id` (Day 2) → corrected Silver, revision 2 (Day 3) → isolated quality candidates → quarantine, or a separately revalidated snapshot → Day 5 input. In my run: quality run `00bc9c55a0834ecdb2ba968d8392871a`, failed candidate `mini_lakehouse/staging/day04_quality/00bc9c55a0834ecdb2ba968d8392871a` (82 rows), quarantine `mini_lakehouse/quarantine/day04/00bc9c55a0834ecdb2ba968d8392871a` (7 rows) and approved snapshot `mini_lakehouse/silver/validated_day04/00bc9c55a0834ecdb2ba968d8392871a` (75 trips, SAR 1,880.60). Evidence: [`day04_quality_latest.json`](results/day04/day01_bronze_t822q39h/reports/day04_quality_latest.json).
 
 | Layer | Intended access |
 |---|---|
